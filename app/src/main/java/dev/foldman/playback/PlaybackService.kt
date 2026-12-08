@@ -1308,6 +1308,7 @@ class PlaybackService : MediaLibraryService() {
         val extras = Bundle().apply {
             track.ratingKey?.let { putString("plex_rating_key", it) }
             putBoolean("is_favorite", track.isFavorite)
+            putBoolean(LocalBackend.EXTRA_IS_PLEX, true)
             putAll(createContentStyleExtras(isGrid = false))
         }
         return MediaItem.Builder()

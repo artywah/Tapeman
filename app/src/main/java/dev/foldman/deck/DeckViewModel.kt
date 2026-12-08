@@ -106,8 +106,8 @@ class DeckViewModel(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("foldman", Context.MODE_PRIVATE)
     private val audio = app.getSystemService(AudioManager::class.java)
     private val library = LocalLibrary(app)
-    private val local = LocalBackend(app, SourceStatus.NeedsFolder).also { it.connect() }
-    private val plexBackend = LocalBackend(app, SourceStatus.NeedsPlexAlbum).also { it.connect() }
+    private val local = LocalBackend(app, SourceStatus.NeedsFolder, isPlex = false).also { it.connect() }
+    private val plexBackend = LocalBackend(app, SourceStatus.NeedsPlexAlbum, isPlex = true).also { it.connect() }
 
     /** In-app Apple Music, when MusicKit's playback AAR is in the build; otherwise the Apple Music app is driven remotely. */
     private val appleKit = if (MusicKit.hasPlayback) AppleKitBackend(app) else null
@@ -621,7 +621,7 @@ class DeckViewModel(app: Application) : AndroidViewModel(app) {
                         canLoadMore = false,
                     )
                     // Auto-queue first album on initial launch if nothing is loaded in Plex yet
-                    if (plexLoadedTracks.isEmpty() && home.recentlyPlayed.isNotEmpty()) {
+                    if (plexLoadedTracks.isEmpty() && !plexBackend.state.value.isPlaying && home.recentlyPlayed.isNotEmpty()) {
                         val firstAlbum = home.recentlyPlayed.first()
                         runCatching { plexClient.fetchTracks(firstAlbum) }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { firstTracks ->
                             plexLoadedTracks = firstTracks
@@ -653,7 +653,7 @@ class DeckViewModel(app: Application) : AndroidViewModel(app) {
                         canLoadMore = items.size >= 200,
                     )
                     // Auto-queue first album on initial launch if nothing is loaded in Plex yet
-                    if (plexLoadedTracks.isEmpty() && items.isNotEmpty()) {
+                    if (plexLoadedTracks.isEmpty() && !plexBackend.state.value.isPlaying && items.isNotEmpty()) {
                         val firstAlbum = items.first()
                         runCatching { plexClient.fetchTracks(firstAlbum) }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { firstTracks ->
                             plexLoadedTracks = firstTracks

@@ -34,6 +34,7 @@ import kotlinx.coroutines.withContext
 class LocalBackend(
     private val context: Context,
     private val emptyStatus: SourceStatus = SourceStatus.NeedsFolder,
+    private val isPlex: Boolean = false,
 ) : DeckBackend {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val _state = MutableStateFlow(BackendState(status = emptyStatus))
@@ -58,10 +59,23 @@ class LocalBackend(
     fun connect() {
         if (future != null) return
         val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
-        val f = MediaController.Builder(context, token).buildAsync()
+        val f = MediaController.Builder(context, token)
+            .setListener(object : MediaController.Listener {
+                override fun onDisconnected(controller: MediaController) {
+                    if (this@LocalBackend.controller === controller) {
+                        this@LocalBackend.controller = null
+                        this@LocalBackend.future = null
+                        publish()
+                    }
+                }
+            })
+            .buildAsync()
         future = f
         f.addListener({
-            val c = runCatching { f.get() }.getOrNull() ?: return@addListener
+            val c = runCatching { f.get() }.getOrNull() ?: run {
+                future = null
+                return@addListener
+            }
             controller = c
             c.addListener(listener)
             whenConnected.forEach { it(c) }
@@ -82,7 +96,26 @@ class LocalBackend(
         publish()
     }
 
-    private fun isOurQueue(c: MediaController): Boolean =
+    private fun isPlexMediaItem(item: MediaItem?): Boolean {
+        if (item == null) return false
+        val extras = item.mediaMetadata.extras
+        if (extras?.getBoolean(EXTRA_IS_PLEX) == true) return true
+        if (extras?.getString("plex_rating_key") != null) return true
+        val id = item.mediaId
+        return id.startsWith("http://") || id.startsWith("https://")
+    }
+
+    /**
+     * True when [PlaybackService]'s current queue belongs to this backend (Plex vs local files),
+     * even if the service appended Sonic DJ tracks or replaced the queue via Sonic Radio / Auto.
+     */
+    private fun isOurQueue(c: MediaController): Boolean {
+        if (c.mediaItemCount == 0) return false
+        val item = c.currentMediaItem ?: c.getMediaItemAt(0)
+        return isPlexMediaItem(item) == isPlex
+    }
+
+    private fun matchesTrackList(c: MediaController): Boolean =
         tracks.isNotEmpty() &&
             c.mediaItemCount == tracks.size &&
             c.getMediaItemAt(0).mediaId == tracks[0].uri.toString()
@@ -96,7 +129,7 @@ class LocalBackend(
         libraryStatus = if (newTracks.isEmpty()) SourceStatus.EmptyFolder else SourceStatus.Ready
         if (loadIntoPlayer) {
             withController { c ->
-                val sameQueue = isOurQueue(c)
+                val sameQueue = matchesTrackList(c)
                 if (!sameQueue || startIndex != null) {
                     if (newTracks.isNotEmpty()) {
                         c.setMediaItems(newTracks.map(::toMediaItem), startIndex ?: 0, 0L)
@@ -116,7 +149,7 @@ class LocalBackend(
 
     fun playTrack(index: Int) = withController { c ->
         if (index !in tracks.indices) return@withController
-        if (!isOurQueue(c)) {
+        if (!matchesTrackList(c)) {
             c.setMediaItems(tracks.map(::toMediaItem), index, 0L)
         } else {
             c.seekTo(index, 0L)
@@ -140,6 +173,7 @@ class LocalBackend(
         val extras = android.os.Bundle().apply {
             t.ratingKey?.let { putString("plex_rating_key", it) }
             putBoolean("is_favorite", t.isFavorite)
+            putBoolean(EXTRA_IS_PLEX, isPlex)
         }
         return MediaItem.Builder()
             .setMediaId(t.uri.toString())
@@ -159,11 +193,16 @@ class LocalBackend(
 
     private fun publish() {
         val c = controller
-        if (c == null || tracks.isEmpty()) {
+        if (c == null) {
             _state.value = BackendState(status = libraryStatus)
             return
         }
-        if (!isOurQueue(c)) {
+        val ourQueue = isOurQueue(c)
+        if (!ourQueue && tracks.isEmpty()) {
+            _state.value = BackendState(status = libraryStatus)
+            return
+        }
+        if (!ourQueue) {
             val first = tracks.first()
             updateArtworkFromUri(first.coverUri)
             _state.value = BackendState(
@@ -284,5 +323,9 @@ class LocalBackend(
         future = null
         controller = null
         scope.cancel()
+    }
+
+    companion object {
+        const val EXTRA_IS_PLEX = "is_plex"
     }
 }
