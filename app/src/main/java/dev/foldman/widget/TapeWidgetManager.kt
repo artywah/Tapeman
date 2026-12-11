@@ -44,6 +44,8 @@ object TapeWidgetManager {
 
     @Volatile
     private var cachedArtwork: Bitmap? = null
+    @Volatile
+    private var savedArtworkRef: Bitmap? = null
 
     /**
      * Updates all widget instances using the latest saved or memory state.
@@ -124,9 +126,14 @@ object TapeWidgetManager {
             return
         }
 
+        val artChanged = cachedArtwork !== artwork
         cachedArtwork = artwork
-        if (artwork != null) {
-            saveCachedArtFile(context, artwork)
+        if (artwork != null && savedArtworkRef !== artwork) {
+            savedArtworkRef = artwork
+            val appCtx = context.applicationContext
+            scope.launch(Dispatchers.IO) {
+                saveCachedArtFile(appCtx, artwork)
+            }
         }
 
         saveWidgetState(
@@ -144,7 +151,9 @@ object TapeWidgetManager {
             shellId = shellId,
         )
 
-        updateAll(context)
+        if (artChanged || cleanTitle != prevTitle || cleanArtist != prevArtist || isPlaying != prevPlaying || posDiff >= 3000) {
+            updateAll(context)
+        }
     }
 
     /**
@@ -175,7 +184,12 @@ object TapeWidgetManager {
             }
             if (art != null) {
                 cachedArtwork = art
-                saveCachedArtFile(context, art)
+                if (savedArtworkRef !== art) {
+                    savedArtworkRef = art
+                    withContext(Dispatchers.IO) {
+                        saveCachedArtFile(context.applicationContext, art)
+                    }
+                }
             }
 
             saveWidgetState(

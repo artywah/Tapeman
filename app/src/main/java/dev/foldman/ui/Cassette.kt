@@ -86,7 +86,7 @@ fun FullCassette(
     inverted: Boolean = false,
     stationary: Boolean = false,
 ) {
-    val measurer = rememberTextMeasurer()
+    val measurer = rememberTextMeasurer(cacheSize = 24)
     val shell by animateColorAsState(DeckColors.shell(ui.source), tween(600), label = "shellFull")
     Canvas(
         modifier
@@ -292,7 +292,7 @@ fun CassetteChamber(
  */
 @Composable
 fun TapeWindow(ui: DeckUi, anim: DeckAnimations, modifier: Modifier = Modifier, vertical: Boolean = false) {
-    val measurer = rememberTextMeasurer()
+    val measurer = rememberTextMeasurer(cacheSize = 24)
     val shell by animateColorAsState(DeckColors.shell(ui.source), tween(600), label = "shell")
     Canvas(
         modifier
@@ -1406,9 +1406,9 @@ private fun DrawScope.drawTeacSound52Cassette(
             textStartX = 36f
         }
 
-        // Ruled lines for handwritten song title
-        drawLine(Color(0xFFB0BEC5).copy(alpha = 0.5f), Offset(textStartX, 13.8f), Offset(74f, 13.8f), 0.35f)
-        drawLine(Color(0xFFB0BEC5).copy(alpha = 0.5f), Offset(textStartX, 18.5f), Offset(74f, 18.5f), 0.35f)
+        // Ruled lines for handwritten song title & artist (positioned inside CROP.top = 11.5f)
+        drawLine(Color(0xFFB0BEC5).copy(alpha = 0.5f), Offset(textStartX, 15.4f), Offset(74f, 15.4f), 0.35f)
+        drawLine(Color(0xFFB0BEC5).copy(alpha = 0.5f), Offset(textStartX, 19.2f), Offset(74f, 19.2f), 0.35f)
 
         // Right side: N.R. box & 52 min badge
         drawRect(Color(0xFF1E2228), Offset(76.5f, 8.5f), Size(11.5f, 11.5f))
@@ -1450,7 +1450,7 @@ private fun DrawScope.drawTeacSound52Cassette(
     }
     drawPath(labelPath, Color.Black.copy(alpha = 0.4f), style = Stroke(0.3f))
 
-    // Song Title written in authentic vintage dark blue ink on the ruled line
+    // Song Title & Artist written in authentic vintage dark blue ink on the ruled lines
     val blueInk = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Bold,
@@ -1458,7 +1458,22 @@ private fun DrawScope.drawTeacSound52Cassette(
     )
     val songTitle = ui.title ?: placeholderTitle(ui)
     val titleX = if (ui.artwork != null) 36f else 24f
-    drawCassetteText(songTitle, titleX, 10.2f, 3.0f, 50f, blueInk, measurer, u, inverted)
+    val maxTitleWidth = 74f - titleX
+    drawCassetteText(songTitle, titleX, 12.0f, 2.8f, maxTitleWidth, blueInk, measurer, u, inverted)
+    val artistName = ui.artist.orEmpty()
+    if (artistName.isNotBlank()) {
+        drawCassetteText(
+            artistName,
+            titleX,
+            16.0f,
+            2.1f,
+            maxTitleWidth,
+            blueInk.copy(fontWeight = FontWeight.Medium, color = Color(0xFF10284C).copy(alpha = 0.78f)),
+            measurer,
+            u,
+            inverted,
+        )
+    }
 
     // Silkscreened silver/white logo on clear plastic below label
     // 6. Bottom Bridge, Screws & Outer Stroke
