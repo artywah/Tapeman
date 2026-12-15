@@ -347,6 +347,7 @@ object CassetteBitmapRenderer {
             "sony_hf" -> "SIDE A · SONY HF 90 · NORMAL BIAS"
             "tdk_sa" -> "SIDE A · TDK SA-90 · HIGH BIAS 70µs"
             "maxell_xliis" -> "SIDE A · maxell XLII-S · HIGH (CrO2)"
+            "maxell_ud60" -> "SIDE A · maxell UD60 · NORMAL POSITION"
             "sony_uxpro" -> "SIDE A · SONY UX-Pro · CERAMIC GUIDE"
             else -> if (hasArt) "SIDE A · TYPE IV · $source" else "TYPE IV METAL · $source · 4.76 cm/s"
         }

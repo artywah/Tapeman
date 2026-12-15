@@ -112,7 +112,7 @@ fun FlexTabletopJCardPanel(
                         letterSpacing = 1.2.sp,
                         color = when (currentShell) {
                             CassetteShell.TDK_SA, CassetteShell.TDK_MAXG -> Color(0xFFD4AF37)
-                            CassetteShell.MAXELL_XLIIS, CassetteShell.MAXELL_UDII -> Color(0xFFFFB300)
+                            CassetteShell.MAXELL_XLIIS, CassetteShell.MAXELL_UDII, CassetteShell.MAXELL_UD60 -> Color(0xFFFFB300)
                             CassetteShell.SONY_UXPRO -> Color(0xFFE0E0E0)
                             CassetteShell.SONY_HF -> Color(0xFFFF5722)
                             CassetteShell.TEAC_SOUND52 -> Color(0xFFB0BEC5)
@@ -768,7 +768,7 @@ fun CassetteShellInspectorDialog(
                                     letterSpacing = 1.sp,
                                     color = when (inspectingShell) {
                                         CassetteShell.TDK_SA, CassetteShell.TDK_MAXG -> Color(0xFFD4AF37)
-                                        CassetteShell.MAXELL_XLIIS, CassetteShell.MAXELL_UDII -> Color(0xFFFFB300)
+                                        CassetteShell.MAXELL_XLIIS, CassetteShell.MAXELL_UDII, CassetteShell.MAXELL_UD60 -> Color(0xFFFFB300)
                                         CassetteShell.SONY_UXPRO -> Color(0xFFE0E0E0)
                                         CassetteShell.SONY_HF -> Color(0xFFFF5722)
                                         CassetteShell.TEAC_SOUND52 -> Color(0xFFB0BEC5)

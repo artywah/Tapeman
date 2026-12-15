@@ -65,7 +65,7 @@ Tapeman dynamically reads the device hinge and posture, adapting its interface s
 
 ## Historic Cassette Archive & Shell Inspector
 
-Tapeman features an authentic collection of seven vintage cassettes faithfully rendered down to their molded shell plastics, screw hardware, magnetic formulations, and spinning reel physics:
+Tapeman features an authentic collection of eight cassettes faithfully rendered down to their molded shell plastics, screw hardware, magnetic formulations, and spinning reel physics:
 
 | Shell | Year | Formulation | Characteristics |
 | --- | --- | --- | --- |
@@ -73,6 +73,7 @@ Tapeman features an authentic collection of seven vintage cassettes faithfully r
 | **TDK MA-XG 90** | 1986 | Metal · 70µs EQ (Type IV) | The holy grail of cassette engineering: rigid 3-piece die-cast metal and ceramic frame with dual glass composite reel rings. |
 | **Maxell XLII-S 90** | 1988 | High Bias · 70µs EQ (Type II) | Audiophile tape featuring Pure Epitaxial formulation, high-resonance damping mechanism, and dual-surface molded shell. |
 | **Maxell UD II 90** | 1989 | High Bias · 70µs EQ (Type II) | Legendary high-bias cassette with distinctive wide oval viewing window and gold silkscreen lettering. |
+| **Maxell UD60** | 2026 | Normal Bias · 120µs EQ (Type I) | 2026 revival of the classic Ultra Dynamic shell featuring a matte black textured housing, silver-grey pinstripe label, yellow accent stripe, and bold UD60 banner. |
 | **UX-Pro 90** | 1986 | High Bias · 70µs EQ (Type II) | Audiophile master cassette homage with integrated high-density ceramic tape guide block for ultra-crisp highs. |
 | **HF 90** | 1985 | Normal Bias · 120µs EQ (Type I) | Vintage normal bias cassette homage featuring a crystal-clear wide window and classic red accent racing stripes. |
 | **TEAC Sound 52** | 1984 | Normal Bias · 120µs EQ (Type I) | Legendary open-reel cassette equipped with dual spun-aluminum 3-window flanges that rotate in real time with the tape. |

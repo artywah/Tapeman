@@ -57,7 +57,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -246,37 +245,12 @@ fun Rx707LogicPod(
                 }
             }
 
-            // Bottom Row: Now Playing micro-line on left + HOLD slider on right
+            // Bottom Row: HOLD slider on right
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.End,
             ) {
-                Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                    val trackLine = listOf(ui.title, ui.artist).filter { it.isNotBlank() }.joinToString(" — ")
-                        .ifBlank { "${ui.source.label.uppercase()} · READY" }
-                    Text(
-                        trackLine.uppercase(),
-                        style = EngravedCaps.copy(color = DeckColors.PodSilkscreen.copy(alpha = 0.88f), fontSize = 8.sp, letterSpacing = 1.2.sp),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    val metaLine = buildList {
-                        add(ui.source.label.uppercase())
-                        if (ui.dbbEnabled) add("EX DBB")
-                        if (ui.avlsEnabled) add("AVLS")
-                        if (hold) add("HOLD LOCKED")
-                    }.joinToString(" · ")
-                    Text(
-                        metaLine,
-                        style = EngravedCaps.copy(
-                            color = if (hold) DeckColors.Accent else DeckColors.PodSilkscreen.copy(alpha = 0.58f),
-                            fontSize = 6.5.sp,
-                            letterSpacing = 1.sp,
-                        ),
-                        maxLines = 1,
-                    )
-                }
                 Rx707HoldSwitch(locked = hold, onToggle = onToggleHold)
             }
         }

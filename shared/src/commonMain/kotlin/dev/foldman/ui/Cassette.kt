@@ -826,6 +826,7 @@ private fun DrawScope.drawSelectedCassette(
         CassetteShell.TDK_SA -> drawTdkSaCassette(ui, reels, shellTint, measurer, u, inverted)
         CassetteShell.MAXELL_XLIIS -> drawMaxellXlIIsCassette(ui, reels, shellTint, measurer, u, inverted)
         CassetteShell.MAXELL_UDII -> drawMaxellUdIICassette(ui, reels, shellTint, measurer, u, inverted)
+        CassetteShell.MAXELL_UD60 -> drawMaxellUd60Cassette(ui, reels, shellTint, measurer, u, inverted)
         CassetteShell.SONY_UXPRO -> drawSonyUxProCassette(ui, reels, shellTint, measurer, u, inverted)
         CassetteShell.SONY_HF -> drawSonyHfCassette(ui, reels, shellTint, measurer, u, inverted)
         CassetteShell.TEAC_SOUND52 -> drawTeacSound52Cassette(ui, reels, shellTint, measurer, u, inverted)
@@ -1149,6 +1150,158 @@ private fun DrawScope.drawMaxellUdIICassette(
 
     // 5. Bottom Bridge & Screws
     drawBottomBridge(shell, light = false)
+    listOf(Offset(4.4f, 4.4f), Offset(95.6f, 4.4f), Offset(4.4f, 59.6f), Offset(95.6f, 59.6f), Offset(50f, 55.5f))
+        .forEachIndexed { i, c -> drawScrew(c, 1.5f, 15f + i * 40f) }
+    drawPath(shellPath, Color.Black.copy(alpha = 0.5f), style = Stroke(0.35f))
+}
+
+/** Maxell UD60 (2026 Revival): Matte black textured shell, silver-grey pinstripe label with yellow stripe, and black bottom banner. */
+private fun DrawScope.drawMaxellUd60Cassette(
+    ui: DeckUi,
+    reels: ReelMotion,
+    shellTint: Color,
+    measurer: TextMeasurer,
+    u: Float,
+    inverted: Boolean = false,
+) {
+    val shell = Color(0xFF121316)
+    val yellow = Color(0xFFF2C811)
+    val shellRR = RoundRect(0f, 0f, 100f, 64f, CornerRadius(3.4f))
+    val shellPath = Path().apply { addRoundRect(shellRR) }
+
+    // 1. Matte black textured outer shell
+    translate(0.8f, 1.6f) { drawPath(shellPath, Color.Black.copy(alpha = 0.55f)) }
+    drawPath(shellPath, Brush.verticalGradient(listOf(Color(0xFF1D1E22), shell, Color(0xFF0A0B0D)), 0f, 64f))
+
+    // Subtle molded cross-hatch grip texture on outer margins
+    for (i in 0 until 26) {
+        val y = 4f + i * 2.2f
+        drawLine(Color.White.copy(alpha = 0.04f), Offset(1.4f, y), Offset(5.2f, y), 0.45f)
+        drawLine(Color.White.copy(alpha = 0.04f), Offset(94.8f, y), Offset(98.6f, y), 0.45f)
+    }
+
+    // 2. Silver-grey label with yellow stripe, vertical pinstripes, and black bottom band
+    val labelRect = Rect(6.0f, 5.0f, 94.0f, 46.2f)
+    val labelRR = RoundRect(labelRect, CornerRadius(2.2f))
+    val labelPath = Path().apply { addRoundRect(labelRR) }
+
+    clipPath(labelPath) {
+        // Silver-grey base
+        drawRect(
+            Brush.verticalGradient(listOf(Color(0xFFA2A6AC), Color(0xFF8C9096)), 5.0f, 46.2f),
+            labelRect.topLeft,
+            labelRect.size,
+        )
+
+        // Top write-on grey header strip (5.0..14.4)
+        var textStartX = 9.0f
+        ui.artwork?.let { art ->
+            val artRect = Rect(8.2f, 6.2f, 15.6f, 13.6f)
+            drawRoundRect(Color.Black, artRect.topLeft, artRect.size, CornerRadius(0.8f))
+            drawCroppedImage(art, artRect, inverted = inverted)
+            drawRoundRect(Color.Black.copy(alpha = 0.35f), artRect.topLeft, artRect.size, CornerRadius(0.8f), style = Stroke(0.25f))
+            textStartX = 17.5f
+        }
+        val titleStyle = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, color = Color(0xFF151619))
+        val songTitle = ui.title ?: placeholderTitle(ui)
+        drawCassetteText(songTitle, textStartX, 7.6f, 2.9f, 91.5f - textStartX, titleStyle, measurer, u, inverted)
+
+        // Signature bright yellow horizontal stripe (14.4..16.2)
+        drawRect(yellow, Offset(6.0f, 14.4f), Size(88.0f, 1.8f))
+        drawLine(Color(0xFF1A1B1E), Offset(6.0f, 16.3f), Offset(94.0f, 16.3f), 0.35f)
+
+        // Vertical silver/charcoal pinstripes across the middle field (16.5..39.5)
+        var px = 7.0f
+        while (px < 93.2f) {
+            drawLine(Color(0xFF1D1F23), Offset(px, 16.5f), Offset(px, 39.5f), 0.55f)
+            px += 1.15f
+        }
+
+        // Bottom black banner across label (39.5..46.2)
+        drawRect(Color(0xFF0E0F11), Offset(6.0f, 39.5f), Size(88.0f, 6.7f))
+
+        val maxellWhite = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Black, color = Color.White)
+        val posYellow = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, color = yellow)
+        val ud60Yellow = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Black, color = yellow)
+
+        drawCassetteText("maxell", 21.0f, 40.7f, 2.9f, 18f, maxellWhite, measurer, u, inverted)
+        drawCassetteText("Normal Position", 42.0f, 40.5f, 1.35f, 20f, posYellow, measurer, u, inverted)
+        drawCassetteText("Position Normale", 42.0f, 42.5f, 1.35f, 20f, posYellow, measurer, u, inverted)
+        drawCassetteText("UD", 63.0f, 40.7f, 2.9f, 8f, maxellWhite, measurer, u, inverted)
+        drawCassetteText("60", 69.2f, 40.7f, 2.9f, 8f, ud60Yellow, measurer, u, inverted)
+
+        // Right-side "ULTRA DYNAMIC / UD" framed badge (81.5..91.8, 22.8..34.8)
+        val badgeRect = Rect(81.5f, 22.8f, 91.8f, 34.8f)
+        drawRoundRect(Color(0xFF0E0F11), badgeRect.topLeft, badgeRect.size, CornerRadius(0.9f))
+        drawRoundRect(yellow.copy(alpha = 0.85f), badgeRect.topLeft, badgeRect.size, CornerRadius(0.9f), style = Stroke(0.32f))
+        drawCassetteText(
+            "ULTRA DYNAMIC",
+            82.3f,
+            23.9f,
+            0.88f,
+            9.0f,
+            TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, color = Color.White),
+            measurer,
+            u,
+            inverted,
+        )
+        val udBoxRect = Rect(82.7f, 26.2f, 90.6f, 33.2f)
+        drawRect(yellow, udBoxRect.topLeft, udBoxRect.size, style = Stroke(0.38f))
+        drawCassetteText("UD", 83.8f, 27.6f, 3.1f, 6.5f, ud60Yellow, measurer, u, inverted)
+    }
+    drawPath(labelPath, Color.Black.copy(alpha = 0.45f), style = Stroke(0.35f))
+
+    // 3. Central black hub & viewing window housing (20.0..80.0, 22.5..38.5)
+    val podRect = Rect(20.0f, 22.5f, 80.0f, 38.5f)
+    val podRR = RoundRect(podRect, CornerRadius(2.4f))
+    val podPath = Path().apply { addRoundRect(podRR) }
+    drawPath(podPath, Color(0xFF101114))
+    drawPath(podPath, Color.White.copy(alpha = 0.14f), style = Stroke(0.35f))
+
+    // Small central rectangular viewing window between hubs (38.0..62.0, 25.5..35.5)
+    val windowRect = Rect(38.0f, 25.5f, 62.0f, 35.5f)
+    val windowRR = RoundRect(windowRect, CornerRadius(1.1f))
+    val windowPath = Path().apply { addRoundRect(windowRR) }
+    clipPath(windowPath) {
+        drawRect(Color(0xFF0A0B0D), windowRect.topLeft, windowRect.size)
+        drawPack(HUB_L, reels.leftRadius, reels.leftAngle)
+        drawPack(HUB_R, reels.rightRadius, reels.rightAngle)
+        drawLine(DeckColors.Tape, Offset(38.0f, 34.0f), Offset(62.0f, 34.0f), 0.6f)
+        drawRect(Color(0xFF1C2026).copy(alpha = 0.16f), windowRect.topLeft, windowRect.size)
+        // Subtle right-side frosted window reflection
+        drawRect(Color.White.copy(alpha = 0.08f), Offset(54.0f, 25.5f), Size(8.0f, 10.0f))
+    }
+    drawPath(windowPath, Color.White.copy(alpha = 0.22f), style = Stroke(0.35f))
+
+    // 4. Drive hubs with crisp silver-white outer rings
+    for (hub in listOf(HUB_L, HUB_R)) {
+        drawCircle(Color.White.copy(alpha = 0.55f), 6.8f, hub, style = Stroke(0.8f))
+        drawCircle(Color(0xFF08090B), 5.8f, hub)
+    }
+    drawHub(HUB_L, reels.leftAngle, reels.leftDelta)
+    drawHub(HUB_R, reels.rightAngle, reels.rightDelta)
+
+    // 5. Bottom bridge, embossed A / Play triangle, & screws
+    drawBottomBridge(shell, light = false)
+    drawCassetteText(
+        "A",
+        8.0f,
+        49.2f,
+        3.2f,
+        5.0f,
+        TextStyle(fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.22f)),
+        measurer,
+        u,
+        inverted,
+    )
+    val playTri = Path().apply {
+        moveTo(86.5f, 49.5f)
+        lineTo(91.5f, 52.0f)
+        lineTo(86.5f, 54.5f)
+        close()
+    }
+    drawPath(playTri, Color.White.copy(alpha = 0.22f), style = Stroke(0.35f))
+
     listOf(Offset(4.4f, 4.4f), Offset(95.6f, 4.4f), Offset(4.4f, 59.6f), Offset(95.6f, 59.6f), Offset(50f, 55.5f))
         .forEachIndexed { i, c -> drawScrew(c, 1.5f, 15f + i * 40f) }
     drawPath(shellPath, Color.Black.copy(alpha = 0.5f), style = Stroke(0.35f))

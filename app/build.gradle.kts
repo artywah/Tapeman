@@ -19,8 +19,8 @@ val signingProps = Properties().apply {
 }
 
 // The app version; versionCode must go up by one with every release.
-val appVersionName = "0.6.5"
-val appVersionCode = 22
+val appVersionName = "0.6.6"
+val appVersionCode = 23
 
 base {
     archivesName = "Tapeman-$appVersionName"

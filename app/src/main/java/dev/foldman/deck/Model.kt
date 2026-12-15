@@ -60,6 +60,11 @@ enum class CassetteShell(
         "High-Energy Epitaxial",
         "Maxell's iconic 1990 design featuring the High Resonance Damping Cassette Mechanism with signature ultra-wide curved oval viewing window across the spools.",
     ),
+    MAXELL_UD60(
+        "maxell_ud60", "Maxell UD60", "Maxell", "2026", "NORMAL (TYPE I) · 120µs", false,
+        "Ultra Dynamic High-Density Ferric",
+        "Maxell's 2026 revival of the classic Ultra Dynamic Normal Position cassette, featuring a black textured shell, silver-grey pinstripe label with yellow accent stripe, and bold UD60 branding.",
+    ),
     SONY_UXPRO(
         "sony_uxpro", "Sony UX-Pro", "Sony", "1986", "HIGH (TYPE II) · 70µs", true,
         "Super Uniaxial High Bias",
